@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://depfranspk.vercel.app/sitemap.xml
