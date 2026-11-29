@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+
+import { useEffect, useState } from "react";
 import { Container } from "./styles";
 
 interface SplashScreenProps {
@@ -7,57 +8,56 @@ interface SplashScreenProps {
 
 export function SplashScreen({ onFinish }: SplashScreenProps) {
   const text = "AUTO HOSTING";
-  // State untuk menghitung berapa banyak huruf yang sudah muncul
   const [visibleCount, setVisibleCount] = useState(0);
+  const [isFading, setIsFading] = useState(false);
 
   useEffect(() => {
-    // 1. Suara ketikan (opsional)
-    const audio = new Audio("/typing.mp3");
-    audio.volume = 0.2;
-
     if (visibleCount < text.length) {
-      // Setiap 150ms, munculkan 1 huruf baru
-      const timer = setTimeout(() => {
+      const timer = window.setTimeout(() => {
         setVisibleCount((prev) => prev + 1);
-        
-        // Mainkan suara (kecuali untuk spasi)
+
         if (text[visibleCount] !== " ") {
+          const audio = new Audio("/typing.mp3");
+          audio.volume = 0.2;
           audio.play().catch(() => {});
         }
-      }, 150); 
+      }, 150);
 
-      return () => clearTimeout(timer);
-    } else {
-      const finishTimer = setTimeout(() => {
-        const container = document.querySelector(".splash-container");
-        if (container) container.classList.add("fade-out");
-        
-        setTimeout(onFinish, 400); 
-      }, 500);
-
-      return () => clearTimeout(finishTimer);
+      return () => window.clearTimeout(timer);
     }
+
+    const timer = window.setTimeout(() => {
+      setIsFading(true);
+
+      const finishTimer = window.setTimeout(onFinish, 400);
+
+      return () => window.clearTimeout(finishTimer);
+    }, 500);
+
+    return () => window.clearTimeout(timer);
   }, [visibleCount, onFinish, text]);
 
   return (
-    <Container className="splash-container">
+    <Container className={isFading ? "splash-container fade-out" : "splash-container"}>
       <div className="subtitle">DEPSSTORE PRODUCTION</div>
-      
+
       <div className="title-wrapper">
-        {/* Pecah teks menjadi array huruf */}
         {text.split("").map((char, index) => {
-          // Tampilkan hanya jika index huruf sudah tercapai
           const isVisible = index < visibleCount;
 
           if (char === " ") {
-            return isVisible ? <span key={index} className="space"></span> : null;
+            return isVisible ? (
+              <span key={index} className="space" />
+            ) : null;
           }
 
           return (
-            <span 
-              key={index} 
-              className="letter" 
-              style={{ animationPlayState: isVisible ? "running" : "paused" }}
+            <span
+              key={index}
+              className="letter"
+              style={{
+                animationPlayState: isVisible ? "running" : "paused",
+              }}
             >
               {isVisible ? char : ""}
             </span>
